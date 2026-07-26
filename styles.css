@@ -388,6 +388,70 @@ body {
   border-radius: 10px;
   padding: 8px 12px;
   font-size: 0.85rem;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.05s ease;
+}
+
+.photo-chip:hover {
+  background: #fde68a;
+}
+
+.photo-chip:active {
+  transform: translateY(2px);
+}
+
+.photo-view-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(74, 44, 20, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+  padding: 16px;
+}
+
+.photo-view-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 32px 24px;
+  max-width: 340px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.15);
+  position: relative;
+  animation: pop-in 0.2s ease;
+}
+
+.photo-view-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: none;
+  background: #fef3c7;
+  color: #92400e;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.photo-view-icon {
+  font-size: 5rem;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.photo-view-caption {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #92400e;
+  margin: 0;
 }
 
 .theory-box {
@@ -680,6 +744,19 @@ body {
   .celebration-card {
     background: #2a1f18;
     color: #f3e8d8;
+  }
+
+  .photo-view-card {
+    background: #2a1f18;
+  }
+
+  .photo-view-caption {
+    color: #fde2b3;
+  }
+
+  .photo-view-close {
+    background: #3a2c18;
+    color: #fde2b3;
   }
 
   .footer,

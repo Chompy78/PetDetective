@@ -144,7 +144,8 @@ const defaultState = {
   celebration: null,
   tutorialDismissed: false,
   soundOn: true,
-  totalEarned: 0
+  totalEarned: 0,
+  photoView: null
 };
 
 let state = loadState();
@@ -195,6 +196,10 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function escapeAttr(str) {
+  return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 }
 
 function fmt(n) {
@@ -527,6 +532,18 @@ function closeCelebration() {
   render();
 }
 
+function openPhoto(text) {
+  state.photoView = text;
+  saveState();
+  render();
+}
+
+function closePhoto() {
+  state.photoView = null;
+  saveState();
+  render();
+}
+
 function saveTheory() {
   if (!state.activeCase) return;
   const input = document.getElementById('theory-input');
@@ -689,7 +706,7 @@ function collectionHtml() {
       <span>Found at ${p.foundAt}</span>
     </div>
   `).join('') : `<div class="item">No pet cards yet. <button class="btn ghost btn-inline" onclick="setTab('map')">Go investigate →</button></div>`;
-  const photos = state.photos.length ? [...state.photos].reverse().map(p => `<div class="photo-chip">${p}</div>`).join('') : '<div class="item">No photos yet.</div>';
+  const photos = state.photos.length ? [...state.photos].reverse().map(p => `<button class="photo-chip" onclick="openPhoto('${escapeAttr(p)}')">${p}</button>`).join('') : '<div class="item">No photos yet.</div>';
   const headlines = state.headlines.length ? state.headlines.map(h => `<div class="item headline-item">${h}</div>`).join('') : '<div class="item">No headlines yet — solve a case to make the news.</div>';
   return `
     <section class="card">
@@ -726,7 +743,7 @@ function hqHtml() {
     ? state.companions.map(name => `<span class="companion-chip">${companionIcon(name)} ${name}</span>`).join('')
     : '<span class="item">No companions yet — rescue an Epic or Legendary pet.</span>';
   const photoStrip = state.photos.length
-    ? [...state.photos].reverse().map(p => `<div class="photo-chip">${p}</div>`).join('')
+    ? [...state.photos].reverse().map(p => `<button class="photo-chip" onclick="openPhoto('${escapeAttr(p)}')">${p}</button>`).join('')
     : '<div class="item">No photos yet.</div>';
   return `
     <section class="card">
@@ -873,8 +890,25 @@ function updateBannerHtml() {
   `;
 }
 
+function photoViewHtml() {
+  if (!state.photoView) return '';
+  const text = state.photoView;
+  const firstSpace = text.indexOf(' ');
+  const icon = firstSpace > -1 ? text.slice(0, firstSpace) : '📸';
+  const caption = firstSpace > -1 ? text.slice(firstSpace + 1) : text;
+  return `
+    <div class="photo-view-overlay" onclick="closePhoto()">
+      <div class="photo-view-card" onclick="event.stopPropagation()">
+        <button class="photo-view-close" onclick="closePhoto()" aria-label="Close photo">✕</button>
+        <div class="photo-view-icon">${icon}</div>
+        <p class="photo-view-caption">${caption}</p>
+      </div>
+    </div>
+  `;
+}
+
 function render() {
-  app.innerHTML = `${updateBannerHtml()}<div class="app">${headerHtml()}${mainHtml()}<div class="footer">Made as a first playable PWA prototype.</div></div>${celebrationHtml()}`;
+  app.innerHTML = `${updateBannerHtml()}<div class="app">${headerHtml()}${mainHtml()}<div class="footer">Made as a first playable PWA prototype.</div></div>${celebrationHtml()}${photoViewHtml()}`;
 }
 
 if ('serviceWorker' in navigator) {
@@ -918,5 +952,7 @@ window.exportSave = exportSave;
 window.importSave = importSave;
 window.shareRescue = shareRescue;
 window.saveTheory = saveTheory;
+window.openPhoto = openPhoto;
+window.closePhoto = closePhoto;
 
 render();

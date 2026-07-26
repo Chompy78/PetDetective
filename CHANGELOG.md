@@ -2,6 +2,8 @@
 
 One line per shipped change, newest on top.
 
+- 2026-07-17 — feat: tap a photo chip (Collection or HQ) to view it enlarged in a lightbox; tap the
+  backdrop or ✕ to close.
 - 2026-07-17 — feat: `taskboard.html` — a standalone viewer that fetches and renders `docs/TASK_BOARD.md`
   live (no build step, never cached), with per-bucket filtering, search, and a collapsed-by-default
   ON HOLD section.
