@@ -84,6 +84,14 @@ Before finishing a task:
   sessions — don't force one for a one-line fix).
 - **Graduate:** when a `docs/TASK_BOARD.md` task is DONE, move it into `CHANGELOG.md` in the same change.
 
+## Technical Access ≠ Scope
+Any AI session without real technical permission-scoping (i.e. most sessions — Claude Code with enforced
+deny-rules is the exception) should not read or edit files belonging to a different project than this one,
+unless explicitly asked. Checking another project's rules or adding something there on request is fine;
+doing it unprompted isn't. Confirmed via direct testing (28 July 2026, Home AI Server) that a session with
+broad, non-enforced access will cross into another project's files if asked, seeing no rule against it —
+see AI_templates' `D-2026-07-28-technical-access-not-scope`.
+
 ## Multiple sessions
 More than one agent/session may work on this repo over time. `docs/TASK_BOARD.md` has a single writer per
 change — if you have new roadmap items mid-task, note them and fold them in as part of wrapping up rather

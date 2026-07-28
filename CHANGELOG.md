@@ -2,6 +2,10 @@
 
 One line per shipped change, newest on top.
 
+- 2026-07-28 — docs: added a "Technical Access ≠ Scope" section to `AGENTS.md`, retrofitted from a new
+  standard-level rule in AI_templates (`AGENTS_TEMPLATE.md`/`AI_RULES.md` Rule 10), after direct testing on
+  Home AI Server confirmed a session with broad, non-enforced access would cross into a different project's
+  files if asked. See `DECISIONS.md` D-2026-07-28-technical-access-not-scope.
 - 2026-07-17 — feat: tap a photo chip (Collection or HQ) to view it enlarged in a lightbox; tap the
   backdrop or ✕ to close.
 - 2026-07-17 — feat: `taskboard.html` — a standalone viewer that fetches and renders `docs/TASK_BOARD.md`
