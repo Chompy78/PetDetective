@@ -2,6 +2,8 @@
 
 One line per shipped change, newest on top.
 
+- 2026-10-28 — fix: `defaultState` is now a `createDefaultState()` factory, so "Reset save" and import no longer
+  share array/object fields with a global singleton.
 - 2026-07-28 — docs: added a "Technical Access ≠ Scope" section to `AGENTS.md`, retrofitted from a new
   standard-level rule in AI_templates (`AGENTS_TEMPLATE.md`/`AI_RULES.md` Rule 10), after direct testing on
   Home AI Server confirmed a session with broad, non-enforced access would cross into a different project's

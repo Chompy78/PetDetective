@@ -123,7 +123,8 @@ const DESIGN_TASKS = [
 
 const SAVE_KEY = 'pawsitive-detectives-save-v1';
 
-const defaultState = {
+function createDefaultState() {
+  return {
   money: 120,
   reputation: 0,
   day: 1,
@@ -146,7 +147,8 @@ const defaultState = {
   soundOn: true,
   totalEarned: 0,
   photoView: null
-};
+  };
+}
 
 let state = loadState();
 const app = document.getElementById('app');
@@ -171,9 +173,9 @@ function reloadApp() {
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-    return saved ? { ...defaultState, ...saved } : { ...defaultState };
+    return saved ? { ...createDefaultState(), ...saved } : createDefaultState();
   } catch {
-    return { ...defaultState };
+    return createDefaultState();
   }
 }
 
@@ -472,7 +474,7 @@ function upgradeAgency() {
 
 function resetGame() {
   if (!confirm('Reset the agency and start again?')) return;
-  state = { ...defaultState };
+  state = createDefaultState();
   localStorage.removeItem(SAVE_KEY);
   render();
 }
@@ -496,7 +498,7 @@ function importSave() {
   if (!code) return;
   try {
     const parsed = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
-    state = { ...defaultState, ...parsed };
+    state = { ...createDefaultState(), ...parsed };
     saveState();
     render();
   } catch {

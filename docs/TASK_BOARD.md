@@ -12,29 +12,7 @@ _(empty — nothing currently in flight)_
 
 ## 🟡 NEXT
 
-## Fix: defaultState's mutable fields leak across resetGame()/loadState() — TODO
-Branch `fix/default-state-shared-refs`. Discovered while reviewing the witness-relationship-system attempt
-in the LATER section below, not part of that task's original scope.
-**Effort:** low · **Risk:** medium — touches the save/reset initialization path (a high-risk area per
-`AGENTS.md`), though the fix itself is small and mechanical with no save-data *shape* change.
-
-`defaultState`'s object/array fields (`ownerAffinity`, `rescued`, `records`, `photos`, `headlines`,
-`companions` — `clues` is incidentally safe today only because `newCase()` explicitly reassigns
-`state.clues = []`) are shared references. `state = { ...defaultState }` in `loadState()`, `resetGame()`,
-and `importSave()` only shallow-copies them, so in-place mutations (`.push()`, bracket-assignment) taint
-the shared `defaultState` singleton for the rest of the page's lifetime. Confirmed concretely: solving a
-case, then clicking "Reset save," does **not** actually clear those fields without a full page reload.
-
-```text
-- Replace the module-level `defaultState` object-literal-as-singleton with a `createDefaultState()`
-  factory function that returns a fresh object (fresh `{}`/`[]` literals for every mutable field) on
-  every call.
-- Use `createDefaultState()` everywhere `{ ...defaultState }` / `{ ...defaultState, ...saved }` currently
-  appears: `loadState()`, `resetGame()`, `importSave()`.
-```
-
-**Done when:** solving at least one case (so `rescued`/`records`/`photos`/`headlines` are non-empty),
-then clicking "Reset save" without reloading the page, shows a genuinely clean slate on the very next case.
+_(empty)_
 
 ## 🟢 LATER
 
