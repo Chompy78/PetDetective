@@ -33,6 +33,14 @@ godot4 --headless --path godot --script tests/smoke.gd   # logic tests; prints A
 godot4 --path godot                                      # run the game
 godot4 --headless --path godot --export-release Web export/web/index.html   # web build (gitignored)
 ```
+Android APK (needs JDK 17 on PATH, Android SDK + export templates set in the Godot editor settings):
+```bash
+PATH=$HOME/.local/jdk17/bin:$PATH godot4 --headless --path godot --export-debug Android export/android/pawsitive-detectives.apk
+tailscale file cp godot/export/android/pawsitive-detectives.apk pixel-9-pro-xl:   # Taildrop to the phone
+```
+The APK is debug-signed (fine for sideloading, not for the Play Store) and arm64 only. The phone must allow
+installs from the file manager/browser the first time.
+
 Saves live in Godot's `user://` folder. The "Copy save code" text is the same format as the web version.
 
 ## Conventions

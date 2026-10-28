@@ -13,8 +13,8 @@ _(empty — nothing currently in flight)_
 ## 🟡 NEXT
 
 ## Godot: bundle an emoji font for the web export — TODO
-Branch `fix/godot-web-emoji`. Desktop builds show emoji through system fonts; a browser export has no system
-fonts, so emoji will likely draw as empty boxes. Not yet checked in a browser.
+Branch `fix/godot-web-emoji`. Desktop and Android builds show emoji through system fonts; a browser export has no system
+fonts, so emoji will likely draw as empty boxes. Not yet checked in a browser (the Chrome tool couldn't reach localhost).
 **Effort:** low · **Risk:** low
 
 ```text
