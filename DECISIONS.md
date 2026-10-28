@@ -11,6 +11,16 @@ Architectural/process decisions and the *why* behind them. Format:
 **Status:** Active | Superseded by D-...
 ```
 
+## D-2026-10-28-search-limit-upkeep — Limit searches per day and charge agency running costs
+**Context:** Players could search all 12 places on day 1 for free, which made the moving trail and clue ages
+pointless.
+**Options:** (1) searches per day; (2) a fee per search; (3) leave it free.
+**Decision:** 3 searches a day, +1 per agency level, plus a daily running cost by level ($0/10/25/50/90) charged
+when Next day is pressed. Money is floored at $0 so a young player can never be locked out.
+**Why:** Makes each day a choice without adding a failure state; upgrades now buy something real (more searches)
+and cost something real (running costs). Level 1 (Garage) is free so a new player is never penalised.
+**Status:** Active. The numbers are first guesses — retune after real play.
+
 ## D-2026-10-28-godot-port — Port the game to Godot 4 in a `godot/` folder, keep the web version
 **Context:** The owner asked for the game to be finished in Godot. `AGENTS.md` listed "vanilla JS only" and
 "don't change the single-file structure without discussing" as hard rules.

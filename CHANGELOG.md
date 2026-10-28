@@ -2,6 +2,9 @@
 
 One line per shipped change, newest on top.
 
+- 2026-10-28 — feat: daily search limit (3 + 1 per agency level) and agency running costs charged on each Next day
+  ($0/10/25/50/90 by level, never below $0), in both the web app and the Godot port. New save field `searchesUsed`
+  is additive (old saves load fine, no `SAVE_KEY` bump). Service-worker cache bumped to v4.
 - 2026-10-28 — fix(godot): Next day / Accept case buttons pinned in a bar that is always on screen (they sat below the
   fold on phones); content now keeps out of camera cutouts via the display safe area. APK 1.0.1.
 - 2026-10-28 — feat(godot): Android export preset (arm64, landscape, debug-signed APK) and ETC2/ASTC textures.

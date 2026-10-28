@@ -27,11 +27,11 @@ const PET_BLUEPRINTS = [
 ];
 
 const AGENCY_LEVELS = [
-  { name: 'Garage Office', cost: 0, activeCases: 1, desc: 'A desk, a notebook and big detective dreams.' },
-  { name: 'Small Office', cost: 350, activeCases: 2, desc: 'Unlocks a better case board and more agency space.' },
-  { name: 'Rescue Centre', cost: 900, activeCases: 3, desc: 'Unlocks room for companion pets and rare cases.' },
-  { name: 'Regional HQ', cost: 1800, activeCases: 4, desc: 'Unlocks bigger case chains across the region.' },
-  { name: 'National Agency', cost: 4000, activeCases: 5, desc: 'Legendary mysteries can appear on the case board.' }
+  { name: 'Garage Office', cost: 0, upkeep: 0, activeCases: 1, desc: 'A desk, a notebook and big detective dreams.' },
+  { name: 'Small Office', cost: 350, upkeep: 10, activeCases: 2, desc: 'Unlocks a better case board and more agency space.' },
+  { name: 'Rescue Centre', cost: 900, upkeep: 25, activeCases: 3, desc: 'Unlocks room for companion pets and rare cases.' },
+  { name: 'Regional HQ', cost: 1800, upkeep: 50, activeCases: 4, desc: 'Unlocks bigger case chains across the region.' },
+  { name: 'National Agency', cost: 4000, upkeep: 90, activeCases: 5, desc: 'Legendary mysteries can appear on the case board.' }
 ];
 
 const OWNERS = [
@@ -146,6 +146,7 @@ function createDefaultState() {
   tutorialDismissed: false,
   soundOn: true,
   totalEarned: 0,
+  searchesUsed: 0,
   photoView: null
   };
 }
@@ -220,6 +221,16 @@ function currentPetLocation() {
   if (!state.activeCase) return null;
   const path = state.activeCase.path;
   return path[Math.min(state.day - 1, path.length - 1)];
+}
+
+const BASE_SEARCHES_PER_DAY = 3;
+
+function searchesPerDay() {
+  return BASE_SEARCHES_PER_DAY + state.agencyLevel;
+}
+
+function searchesLeft() {
+  return Math.max(0, searchesPerDay() - (state.searchesUsed || 0));
 }
 
 function safetyRating() {
@@ -346,6 +357,7 @@ function newCase() {
   state.lastPetName = pet.name;
   state.caseNumber += 1;
   state.day = 1;
+  state.searchesUsed = 0;
   state.clues = [];
   state.activeCase = {
     id: `${pet.name}-${Date.now()}`,
@@ -374,8 +386,16 @@ function addClue(text, type) {
 function nextDay() {
   if (!state.activeCase || tooSoon()) return;
   state.day += 1;
+  state.searchesUsed = 0;
   const current = currentPetLocation();
-  state.log = `<strong>New day.</strong> The trail has moved. Newer clues matter more. Current reward bonus: ${stars(safetyRating())}.`;
+  // Running costs: pay what the agency owes, but never go below $0.
+  const owed = AGENCY_LEVELS[state.agencyLevel].upkeep;
+  const paid = Math.min(owed, state.money);
+  state.money -= paid;
+  const upkeepNote = owed === 0 ? '' : paid < owed
+    ? ` Running costs: you could only pay $${fmt(paid)} of $${fmt(owed)}.`
+    : ` Running costs: -$${fmt(paid)}.`;
+  state.log = `<strong>New day.</strong> The trail has moved. Newer clues matter more. Current reward bonus: ${stars(safetyRating())}.${upkeepNote}`;
   if (Math.random() < 0.35) {
     addClue(`Fresh rumour: a ${state.activeCase.personality.toLowerCase()} pet may be near ${locationName(current)}.`, 'rumour');
   }
@@ -385,6 +405,12 @@ function nextDay() {
 
 function investigate(id) {
   if (!state.activeCase || tooSoon()) return;
+  if (searchesLeft() === 0) {
+    state.log = `<strong>Out of searches for today.</strong> Press Next day to keep looking — the trail will move.`;
+    render();
+    return;
+  }
+  state.searchesUsed = (state.searchesUsed || 0) + 1;
   const pet = state.activeCase;
   const current = currentPetLocation();
   const loc = locationName(id);
@@ -567,6 +593,7 @@ function headerHtml() {
         <span class="pill">💰 $${fmt(state.money)}</span>
         <span class="pill">🏆 Rep ${fmt(state.reputation)}</span>
         <span class="pill">📅 Case Day ${state.day}</span>
+        ${state.activeCase ? `<span class="pill">🔎 ${searchesLeft()}/${searchesPerDay()} searches</span>` : ''}
         <span class="pill">🎖️ ${caseTier()}</span>
         <span class="pill">🏢 ${AGENCY_LEVELS[state.agencyLevel].name}</span>
         <button class="pill sound-toggle" onclick="toggleSound()" aria-label="${state.soundOn ? 'Mute sound effects' : 'Unmute sound effects'}">${state.soundOn ? '🔊' : '🔇'}</button>
@@ -646,7 +673,7 @@ function mapHtml() {
   return `
     <section class="card">
       <h2>🗺️ Town Map</h2>
-      <p>Click a location to investigate. Older clues may be true but out of date.</p>
+      <p>Click a location to investigate. You get ${searchesPerDay()} searches a day — press Next day when you run out. Older clues may be true but out of date.</p>
       <div class="map-grid">
         ${LOCATIONS.map(l => `
           <button class="location ${visited.includes(l.id) ? 'visited' : ''}" onclick="investigate('${l.id}')" aria-label="${l.name}: ${l.clue}${visited.includes(l.id) ? ' (already checked)' : ''}">
@@ -773,6 +800,8 @@ function agencyHtml() {
       <h2>🏢 Agency</h2>
       <div class="item"><b>Current HQ:</b> ${level.name}<br><small>${level.desc}</small></div>
       <div class="item"><b>Active case capacity:</b> ${level.activeCases}</div>
+      <div class="item"><b>Searches per day:</b> ${searchesPerDay()}</div>
+      <div class="item"><b>Running costs:</b> ${level.upkeep ? `$${fmt(level.upkeep)} per case day` : 'Free — the garage costs nothing to run'}</div>
       <div class="item"><b>Companions:</b> ${companions}</div>
       ${next ? `
         <div class="item">

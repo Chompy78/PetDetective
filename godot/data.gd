@@ -31,11 +31,11 @@ const PET_BLUEPRINTS := [
 ]
 
 const AGENCY_LEVELS := [
-	{"name": "Garage Office", "cost": 0, "activeCases": 1, "desc": "A desk, a notebook and big detective dreams."},
-	{"name": "Small Office", "cost": 350, "activeCases": 2, "desc": "Unlocks a better case board and more agency space."},
-	{"name": "Rescue Centre", "cost": 900, "activeCases": 3, "desc": "Unlocks room for companion pets and rare cases."},
-	{"name": "Regional HQ", "cost": 1800, "activeCases": 4, "desc": "Unlocks bigger case chains across the region."},
-	{"name": "National Agency", "cost": 4000, "activeCases": 5, "desc": "Legendary mysteries can appear on the case board."},
+	{"name": "Garage Office", "cost": 0, "upkeep": 0, "activeCases": 1, "desc": "A desk, a notebook and big detective dreams."},
+	{"name": "Small Office", "cost": 350, "upkeep": 10, "activeCases": 2, "desc": "Unlocks a better case board and more agency space."},
+	{"name": "Rescue Centre", "cost": 900, "upkeep": 25, "activeCases": 3, "desc": "Unlocks room for companion pets and rare cases."},
+	{"name": "Regional HQ", "cost": 1800, "upkeep": 50, "activeCases": 4, "desc": "Unlocks bigger case chains across the region."},
+	{"name": "National Agency", "cost": 4000, "upkeep": 90, "activeCases": 5, "desc": "Legendary mysteries can appear on the case board."},
 ]
 
 const OWNERS := [
@@ -63,6 +63,8 @@ const PERSONALITY_TIPS := {
 	"Champion": "Show-trained — expect it near homes, the plaza or the vet.",
 	"Royal": "Elegant and particular — check the library, plaza or a grand house.",
 }
+
+const BASE_SEARCHES_PER_DAY := 3
 
 const RARITY_RANK := {"Legendary": 4, "Epic": 3, "Rare": 2, "Common": 1}
 const RARITY_REWARD := {"Legendary": 420, "Epic": 280, "Rare": 190, "Common": 120}

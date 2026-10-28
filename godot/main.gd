@@ -309,6 +309,8 @@ func render() -> void:
 	header_box.add_child(_label("💰 $%d" % s.money, 18, Color("15803d"), true))
 	header_box.add_child(_label("⭐ %d Rep — %s" % [s.reputation, game.tier_name()], 16))
 	header_box.add_child(_label("📅 Day %d" % s.day, 16))
+	if s.activeCase != null:
+		header_box.add_child(_label("🔎 %d/%d searches" % [game.searches_left(), game.searches_per_day()], 16, Color("0369a1") if game.searches_left() > 0 else Color("dc2626"), true))
 	header_box.add_child(_button("🔊 On" if s.soundOn else "🔇 Off", Color("6b7280"), _on_toggle_sound))
 	log_label.text = s.log
 	_render_actions()
@@ -378,7 +380,7 @@ func _render_map(box: VBoxContainer) -> void:
 	map_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var mv := _inner(map_card)
 	mv.add_child(_label("🗺️ Town Map", 20, INK, true))
-	mv.add_child(_label("Tap a place to investigate it." if pet else "Accept a case to start investigating.", 14, Color("6b7280")))
+	mv.add_child(_label("Tap a place to investigate it. %d searches a day — press Next day when you run out." % game.searches_per_day() if pet else "Accept a case to start investigating.", 14, Color("6b7280")))
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 8)
@@ -498,6 +500,8 @@ func _render_agency(box: VBoxContainer) -> void:
 	v.add_child(_label("🏢 Agency", 20, INK, true))
 	v.add_child(_label("Current HQ: %s — %s" % [lvl.name, lvl.desc]))
 	v.add_child(_label("Active case capacity: %d" % lvl.activeCases))
+	v.add_child(_label("Searches per day: %d" % game.searches_per_day()))
+	v.add_child(_label("Running costs: %s" % (("$%d per case day" % lvl.upkeep) if lvl.upkeep > 0 else "Free — the garage costs nothing to run")))
 	var nxt_i: int = int(s.agencyLevel) + 1
 	if nxt_i < GameData.AGENCY_LEVELS.size():
 		var n: Dictionary = GameData.AGENCY_LEVELS[nxt_i]

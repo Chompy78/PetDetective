@@ -27,6 +27,7 @@ static func create_default_state() -> Dictionary:
 		"log": "Welcome to Pawsitive Detectives. Accept your first case, then use the clickable town map to investigate.",
 		"rescued": [], "records": [], "photos": [], "headlines": [], "companions": [],
 		"lastPetName": null, "tutorialDismissed": false, "soundOn": true, "totalEarned": 0,
+		"searchesUsed": 0,
 	}
 
 # ---- derived values (computed, never stored) ----
@@ -36,6 +37,15 @@ func current_pet_location() -> String:
 		return ""
 	var path: Array = state.activeCase.path
 	return path[mini(int(state.day) - 1, path.size() - 1)]
+
+func searches_per_day() -> int:
+	return GameData.BASE_SEARCHES_PER_DAY + int(state.agencyLevel)
+
+func searches_left() -> int:
+	return maxi(0, searches_per_day() - int(state.searchesUsed))
+
+func upkeep() -> int:
+	return int(GameData.AGENCY_LEVELS[int(state.agencyLevel)].upkeep)
 
 func safety_rating() -> int:
 	return maxi(1, 6 - int(state.day))
@@ -93,6 +103,7 @@ func new_case() -> void:
 	state.lastPetName = pet.name
 	state.caseNumber = int(state.caseNumber) + 1
 	state.day = 1
+	state.searchesUsed = 0
 	state.clues = []
 	var case_dict: Dictionary = pet.duplicate(true)
 	case_dict["id"] = "%s-%d" % [pet.name, Time.get_ticks_usec()]
@@ -115,8 +126,16 @@ func next_day() -> void:
 	if state.activeCase == null:
 		return
 	state.day = int(state.day) + 1
+	state.searchesUsed = 0
 	var current := current_pet_location()
-	state.log = "[b]New day.[/b] The trail has moved. Newer clues matter more. Current reward bonus: %s." % stars(safety_rating())
+	# Running costs: pay what the agency owes, but never go below $0.
+	var owed := upkeep()
+	var paid := mini(owed, int(state.money))
+	state.money = int(state.money) - paid
+	var note := ""
+	if owed > 0:
+		note = " Running costs: -$%d." % paid if paid == owed else " Running costs: you could only pay $%d of $%d." % [paid, owed]
+	state.log = "[b]New day.[/b] The trail has moved. Newer clues matter more. Current reward bonus: %s.%s" % [stars(safety_rating()), note]
 	if rng.randf() < 0.35:
 		add_clue("Fresh rumour: a %s pet may be near %s." % [String(state.activeCase.personality).to_lower(), location_name(current)], "rumour")
 
@@ -124,6 +143,11 @@ func investigate(id: String) -> void:
 	last_event = ""
 	if state.activeCase == null:
 		return
+	if searches_left() == 0:
+		state.log = "[b]Out of searches for today.[/b] Press Next day to keep looking — the trail will move."
+		last_event = "miss"
+		return
+	state.searchesUsed = int(state.searchesUsed) + 1
 	var pet: Dictionary = state.activeCase
 	var loc := location_name(id)
 	if not pet.visited.has(id):

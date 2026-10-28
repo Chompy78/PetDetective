@@ -39,6 +39,30 @@ func _init() -> void:
 	check(g.state.rescued.size() == 1 and g.state.headlines.size() == 1, "records and headline added")
 	check(g.celebration.has("thankYou"), "celebration prepared")
 
+	# Search limit + running costs.
+	var g6 := Game.new(5)
+	g6.new_case()
+	check(g6.searches_left() == 3, "3 searches at level 0")
+	var d6 := ""
+	for l in GameData.LOCATIONS:
+		if not g6.state.activeCase.path.has(l.id):
+			d6 = l.id
+			break
+	for i in 3:
+		g6.investigate(d6)
+	check(g6.searches_left() == 0, "searches used up")
+	var clues_before: int = g6.state.clues.size()
+	g6.investigate(g6.state.activeCase.path[0])
+	check(g6.state.activeCase != null and g6.state.clues.size() == clues_before, "blocked when out of searches")
+	g6.state.money = 5
+	g6.state.agencyLevel = 1
+	g6.next_day()
+	check(g6.searches_left() == 4, "next day refreshes searches (4 at level 1)")
+	check(g6.state.money == 0, "upkeep capped at available money")
+	g6.state.money = 100
+	g6.next_day()
+	check(g6.state.money == 90, "upkeep charged")
+
 	# Reset must not share arrays with the previous state (the bug fixed in the JS version).
 	g.reset()
 	check(g.state.rescued.is_empty() and g.state.headlines.is_empty(), "reset clears collections")
