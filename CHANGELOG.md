@@ -2,6 +2,8 @@
 
 One line per shipped change, newest on top.
 
+- 2026-10-28 — fix(godot): Next day / Accept case buttons pinned in a bar that is always on screen (they sat below the
+  fold on phones); content now keeps out of camera cutouts via the display safe area. APK 1.0.1.
 - 2026-10-28 — feat(godot): Android export preset (arm64, landscape, debug-signed APK) and ETC2/ASTC textures.
 - 2026-10-28 — feat: Godot 4 port in `godot/` — all 10 pets, 12 places, agency, collection, HQ, notebook,
   headlines, thank-you letters, sound, save/load, web-compatible save codes, headless smoke test, web export preset.

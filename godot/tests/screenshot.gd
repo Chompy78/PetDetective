@@ -14,15 +14,20 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await _shot(out, "1-start")
 	main.game.rng.seed = 3
-	main._on_new_case()
+	# Fake a camera hole on the left edge + rounded top corners (phone landscape).
+	main.apply_safe_area(Rect2i(110, 30, 1490, 690), Vector2i(1600, 720))
+	main.action_bar.get_child(0).pressed.emit()   # "Accept new case" through the real button
 	await _shot(out, "2-case")
 	var pet = main.game.state.activeCase
-	main._on_investigate(pet.path[0])
+	main._on_investigate(pet.path[1])   # on its trail, but not where it is today
 	main._on_investigate("vet" if not pet.path.has("vet") else "beach")
 	main.tab_container.current_tab = 1
 	await _shot(out, "3-notebook")
 	main.tab_container.current_tab = 0
-	for i in 3:
+	main.action_bar.get_child(0).pressed.emit()   # "Next day" through the real button
+	print("DAY after pressing Next day: ", main.game.state.day)
+	await _shot(out, "3b-nextday")
+	for i in 2:
 		main._on_next_day()
 	main._on_investigate(main.game.current_pet_location())
 	await _shot(out, "4-celebration")

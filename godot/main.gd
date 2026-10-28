@@ -15,6 +15,9 @@ var log_label: RichTextLabel
 var tab_container: TabContainer
 var tab_boxes: Array[VBoxContainer] = []
 var overlay: Control
+var margin: MarginContainer
+var action_bar: HBoxContainer
+const BASE_MARGIN := 12
 
 func _ready() -> void:
 	game.load_save()
@@ -29,11 +32,12 @@ func _build_shell() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
-	var margin := MarginContainer.new()
+	margin = MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 12)
 	add_child(margin)
+	apply_safe_area(DisplayServer.get_display_safe_area(), DisplayServer.screen_get_size())
+	get_viewport().size_changed.connect(func():
+		apply_safe_area(DisplayServer.get_display_safe_area(), DisplayServer.screen_get_size()))
 
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 8)
@@ -51,6 +55,10 @@ func _build_shell() -> void:
 	log_label.add_theme_color_override("default_color", INK)
 	log_panel.get_child(0).add_child(log_label)
 	root.add_child(log_panel)
+
+	action_bar = HBoxContainer.new()
+	action_bar.add_theme_constant_override("separation", 8)
+	root.add_child(action_bar)
 
 	tab_container = TabContainer.new()
 	tab_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -78,6 +86,25 @@ func _build_shell() -> void:
 		sc.add_child(box)
 		tab_container.add_child(sc)
 		tab_boxes.append(box)
+
+## Keeps content out of camera cutouts / rounded corners. `safe` and `screen` are in screen pixels.
+func apply_safe_area(safe: Rect2i, screen: Vector2i) -> void:
+	var left := 0.0
+	var right := 0.0
+	var top := 0.0
+	var bottom := 0.0
+	var win := Vector2(DisplayServer.window_get_size())
+	var view := get_viewport().get_visible_rect().size
+	if safe.size.x > 0 and screen.x > 0 and win.x > 0:
+		var k := view.x / win.x   # screen pixels -> viewport units (the window fills the screen on phones)
+		left = maxf(0.0, safe.position.x) * k
+		right = maxf(0.0, screen.x - safe.end.x) * k
+		top = maxf(0.0, safe.position.y) * k
+		bottom = maxf(0.0, screen.y - safe.end.y) * k
+	margin.add_theme_constant_override("margin_left", BASE_MARGIN + int(left))
+	margin.add_theme_constant_override("margin_right", BASE_MARGIN + int(right))
+	margin.add_theme_constant_override("margin_top", BASE_MARGIN + int(top))
+	margin.add_theme_constant_override("margin_bottom", BASE_MARGIN + int(bottom))
 
 # ---------- small builders ----------
 
@@ -284,6 +311,7 @@ func render() -> void:
 	header_box.add_child(_label("📅 Day %d" % s.day, 16))
 	header_box.add_child(_button("🔊 On" if s.soundOn else "🔇 Off", Color("6b7280"), _on_toggle_sound))
 	log_label.text = s.log
+	_render_actions()
 
 	_render_map(tab_boxes[0])
 	_render_notebook(tab_boxes[1])
@@ -291,6 +319,22 @@ func render() -> void:
 	_render_hq(tab_boxes[3])
 	_render_agency(tab_boxes[4])
 	_render_tasks(tab_boxes[5])
+
+func _render_actions() -> void:
+	_clear(action_bar)
+	var big := Vector2(0, 52)
+	var buttons: Array[Button] = []
+	if game.state.activeCase == null:
+		buttons.append(_button("🔍 Accept new case", Color("22c55e"), _on_new_case))
+	else:
+		buttons.append(_button("📅 Next day", Color("3b82f6"), _on_next_day))
+		buttons.append(_button("↻ Different case", Color("6b7280"), func():
+			_confirm("Start a different case? Your clues for the current case will be lost.", _on_new_case)))
+	for b in buttons:
+		b.custom_minimum_size = big
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 20)
+		action_bar.add_child(b)
 
 func _render_map(box: VBoxContainer) -> void:
 	_clear(box)
@@ -307,7 +351,6 @@ func _render_map(box: VBoxContainer) -> void:
 	if pet == null:
 		cv.add_child(_label("📋 Case Board", 20, INK, true))
 		cv.add_child(_label("No active case. Start a new case to help a lost pet."))
-		cv.add_child(_button("Accept new case", Color("22c55e"), _on_new_case))
 		cv.add_child(_button("Upgrade agency", Color("8b5cf6"), _on_upgrade))
 		var p := game.agency_progress()
 		var nxt_i: int = int(game.state.agencyLevel) + 1
@@ -328,9 +371,6 @@ func _render_map(box: VBoxContainer) -> void:
 		cv.add_child(_label("Base reward: $%d" % pet.reward, 15))
 		cv.add_child(_label("Reward bonus: %s" % Game.stars(safety), 16, Color("d97706"), true))
 		cv.add_child(_label(GameData.TRAIL_CAPTIONS.get(safety, GameData.TRAIL_CAPTIONS[1]), 13, Color("6b7280")))
-		cv.add_child(_button("Next day", Color("3b82f6"), _on_next_day))
-		cv.add_child(_button("Try a different case", Color("6b7280"), func():
-			_confirm("Start a different case? Your clues for the current case will be lost.", _on_new_case)))
 	row.add_child(case_card)
 
 	# Map grid
