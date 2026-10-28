@@ -27,6 +27,14 @@ There's no CI wired up for this repo yet. If a task adds meaningful game-logic c
 proposing a lightweight smoke-test harness as a `docs/TASK_BOARD.md` item rather than skipping
 verification — but don't block small changes on that not existing yet.
 
+## Godot port (`godot/`)
+```bash
+godot4 --headless --path godot --script tests/smoke.gd   # logic tests; prints ALL PASSED
+godot4 --path godot                                      # run the game
+godot4 --headless --path godot --export-release Web export/web/index.html   # web build (gitignored)
+```
+Saves live in Godot's `user://` folder. The "Copy save code" text is the same format as the web version.
+
 ## Conventions
 - Branch per task: `type/short-slug` (e.g. `feat/companion-abilities`, `fix/save-migration`).
 - Commit style: Conventional Commits (`type(scope): summary`).

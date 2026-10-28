@@ -12,7 +12,26 @@ _(empty — nothing currently in flight)_
 
 ## 🟡 NEXT
 
-_(empty)_
+## Godot: bundle an emoji font for the web export — TODO
+Branch `fix/godot-web-emoji`. Desktop builds show emoji through system fonts; a browser export has no system
+fonts, so emoji will likely draw as empty boxes. Not yet checked in a browser.
+**Effort:** low · **Risk:** low
+
+```text
+- Open the web export in a browser and confirm whether emoji render.
+- If not, add an open-licence emoji font (e.g. Noto Emoji) to godot/ and set it as the theme fallback.
+```
+
+**Done when:** the web export shows the map icons and pet icons.
+
+## Godot: keep game rules in sync with app.js — TODO
+Branch `chore/godot-parity`. The two versions share rules by copy, not by code.
+**Effort:** low · **Risk:** low
+
+```text
+- When a rule changes in app.js, change game.gd/data.gd too (and the reverse), and extend tests/smoke.gd.
+```
+
 
 ## 🟢 LATER
 

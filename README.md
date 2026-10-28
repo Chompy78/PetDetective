@@ -87,6 +87,10 @@ http://localhost:8080
 
 Open the local URL in Chrome, Edge or another PWA-capable browser. Use the browser's install option when it appears.
 
+## Godot version
+
+A Godot 4 port lives in `godot/` (see `docs/HOW-TO-WORK.md`). It plays the same game and reads the same save codes.
+
 ## Notes
 
 This is an MVP prototype, not the final game. It is intentionally built as plain HTML/CSS/JavaScript so it is easy to inspect, modify and move into a larger project later.

@@ -2,6 +2,8 @@
 
 One line per shipped change, newest on top.
 
+- 2026-10-28 — feat: Godot 4 port in `godot/` — all 10 pets, 12 places, agency, collection, HQ, notebook,
+  headlines, thank-you letters, sound, save/load, web-compatible save codes, headless smoke test, web export preset.
 - 2026-10-28 — fix: `defaultState` is now a `createDefaultState()` factory, so "Reset save" and import no longer
   share array/object fields with a global singleton.
 - 2026-07-28 — docs: added a "Technical Access ≠ Scope" section to `AGENTS.md`, retrofitted from a new

@@ -11,6 +11,16 @@ Architectural/process decisions and the *why* behind them. Format:
 **Status:** Active | Superseded by D-...
 ```
 
+## D-2026-10-28-godot-port — Port the game to Godot 4 in a `godot/` folder, keep the web version
+**Context:** The owner asked for the game to be finished in Godot. `AGENTS.md` listed "vanilla JS only" and
+"don't change the single-file structure without discussing" as hard rules.
+**Options:** (A1) add a Godot port in `godot/` and leave the PWA untouched; (A2) replace the JS app.
+**Decision:** A1. Same data tables, same rules, same save keys, so a save code from one version loads in the
+other. Logic (`game.gd`) is kept free of UI so it can be tested headless.
+**Why:** The PWA works and is installable today; replacing it before the port is proven would throw that away.
+The owner's request counts as the discussion `AGENTS.md` asks for.
+**Status:** Active. `AGENTS.md` now scopes the vanilla-JS rule to the web app and describes `godot/`.
+
 ## D-2026-07-28-technical-access-not-scope — Add a "technical access ≠ scope" rule to AGENTS.md
 **Context:** Direct testing on Home AI Server (a different project sharing this AI_templates standard)
 confirmed a real gap: a session with broad, non-enforced filesystem/connector access (there, a Windows

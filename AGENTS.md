@@ -53,8 +53,10 @@ static file server for testing (service workers require `http://`, not `file://`
 - **`styles.css`** is the visual layer (cartoon/kid-friendly style) — plain CSS, no preprocessor.
 
 ## Hard rules for any change
-- Vanilla JS only — no frameworks, bundlers, TypeScript, or npm dependencies. This is a deliberate,
-  stated design choice (see `README.md`'s "Notes" section), not a gap to fill.
+- **Web app (repo root):** vanilla JS only — no frameworks, bundlers, TypeScript, or npm dependencies. This is
+  a deliberate, stated design choice (see `README.md`'s "Notes" section), not a gap to fill.
+- **Godot port (`godot/`):** GDScript + Godot 4.7 only, no addons. Keep game rules in `game.gd`/`data.gd`
+  (no UI there) and keep them in sync with `app.js`; see `D-2026-10-28-godot-port`.
 - No backend/server code. The app is static files; `localStorage` is the only persistence. If a future
   task ever adds a real backend, that's an architectural decision big enough for `DECISIONS.md`, not a
   quiet addition.
@@ -101,6 +103,8 @@ than appending mid-flight from multiple places at once.
 task's branch slug after `type/`) — collision-proof by construction since one task = one branch = one slug.
 
 ## File & data map
+- **Godot port:** `godot/` — `data.gd` (tables) · `game.gd` (rules, save) · `main.gd` (UI) · `sfx.gd` ·
+  `tests/smoke.gd` (headless logic test) · `tests/screenshot.*` (UI screenshots, needs a display).
 - **App:** `index.html` (shell) · `styles.css` · `app.js` (data + logic + rendering) ·
   `manifest.webmanifest` · `service-worker.js` · `icons/`.
 - **Game content (not engineering docs):** `TASKS.md` — in-game design-ideas list, rendered via
