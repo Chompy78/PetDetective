@@ -766,3 +766,10 @@ body {
     color: #d6a35c;
   }
 }
+
+.case-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}

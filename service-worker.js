@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pawsitive-detectives-v4';
+const CACHE_NAME = 'pawsitive-detectives-v5';
 const ASSETS = [
   './',
   './index.html',

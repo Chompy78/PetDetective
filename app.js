@@ -14,17 +14,52 @@ const LOCATIONS = [
 ];
 
 const PET_BLUEPRINTS = [
-  { name: 'Pickles', species: 'Corgi', icon: '🐶', rarity: 'Common', personality: 'Food Lover', path: ['school','park','bakery','market'] },
-  { name: 'Mochi', species: 'Rabbit', icon: '🐰', rarity: 'Common', personality: 'Shy', path: ['park','forest','library','homes'] },
-  { name: 'Sparkles', species: 'Parrot', icon: '🦜', rarity: 'Rare', personality: 'Social Butterfly', path: ['petshop','school','park','plaza'] },
-  { name: 'Socks', species: 'Cat', icon: '🐱', rarity: 'Common', personality: 'Hide-and-Seek Champion', path: ['homes','library','forest','homes'] },
-  { name: 'Buddy', species: 'Labrador', icon: '🐕', rarity: 'Common', personality: 'Water Chaser', path: ['park','river','beach','river'] },
-  { name: 'Noodle', species: 'Ferret', icon: '🦦', rarity: 'Rare', personality: 'Collector', path: ['petshop','market','library','homes'] },
-  { name: 'Kiwi', species: 'Macaw', icon: '🦜', rarity: 'Epic', personality: 'Attention Seeker', path: ['plaza','school','market','park'] },
-  { name: 'Pepper', species: 'Gecko', icon: '🦎', rarity: 'Epic', personality: 'Warmth Seeker', path: ['petshop','bakery','market','vet'] },
-  { name: 'Goldie', species: 'Show Retriever', icon: '🐕', rarity: 'Legendary', personality: 'Champion', path: ['homes','plaza','market','vet'] },
-  { name: 'Whiskerbell', species: 'Show Cat', icon: '🐈', rarity: 'Legendary', personality: 'Royal', path: ['library','plaza','homes','vet'] }
+  { name: 'Pickles', species: 'Corgi', icon: '🐶', rarity: 'Common', personality: 'Food Lover' },
+  { name: 'Mochi', species: 'Rabbit', icon: '🐰', rarity: 'Common', personality: 'Shy' },
+  { name: 'Sparkles', species: 'Parrot', icon: '🦜', rarity: 'Rare', personality: 'Social Butterfly' },
+  { name: 'Socks', species: 'Cat', icon: '🐱', rarity: 'Common', personality: 'Hide-and-Seek Champion' },
+  { name: 'Buddy', species: 'Labrador', icon: '🐕', rarity: 'Common', personality: 'Water Chaser' },
+  { name: 'Noodle', species: 'Ferret', icon: '🦦', rarity: 'Rare', personality: 'Collector' },
+  { name: 'Kiwi', species: 'Macaw', icon: '🦜', rarity: 'Epic', personality: 'Attention Seeker' },
+  { name: 'Pepper', species: 'Gecko', icon: '🦎', rarity: 'Epic', personality: 'Warmth Seeker' },
+  { name: 'Goldie', species: 'Show Retriever', icon: '🐕', rarity: 'Legendary', personality: 'Champion' },
+  { name: 'Whiskerbell', species: 'Show Cat', icon: '🐈', rarity: 'Legendary', personality: 'Royal' }
 ];
+
+// Places each personality really favours (these match the advice in PERSONALITY_TIPS).
+const PERSONALITY_AFFINITY = {
+  'Food Lover': ['bakery', 'market', 'homes'],
+  'Shy': ['library', 'forest', 'homes'],
+  'Social Butterfly': ['plaza', 'school', 'market'],
+  'Hide-and-Seek Champion': ['homes', 'library', 'forest'],
+  'Water Chaser': ['river', 'beach', 'park'],
+  'Collector': ['petshop', 'market', 'library'],
+  'Attention Seeker': ['plaza', 'school'],
+  'Warmth Seeker': ['bakery', 'vet'],
+  'Champion': ['homes', 'plaza', 'vet'],
+  'Royal': ['library', 'plaza', 'homes']
+};
+
+const PATH_LENGTH = 4;
+const PATH_ON_PERSONALITY_STOPS = 2;
+
+function shuffled(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// A 4-stop trail with no repeated place and at least PATH_ON_PERSONALITY_STOPS places the personality favours.
+function generatePath(personality) {
+  const favoured = PERSONALITY_AFFINITY[personality] || [];
+  const picked = shuffled(favoured).slice(0, PATH_ON_PERSONALITY_STOPS);
+  const others = shuffled(LOCATIONS.map(l => l.id).filter(id => !picked.includes(id)));
+  while (picked.length < PATH_LENGTH) picked.push(others.pop());
+  return shuffled(picked);
+}
 
 const AGENCY_LEVELS = [
   { name: 'Garage Office', cost: 0, upkeep: 0, activeCases: 1, desc: 'A desk, a notebook and big detective dreams.' },
@@ -121,17 +156,17 @@ const DESIGN_TASKS = [
   'Legendary case board: long multi-part mysteries such as Phantom Pawprints.'
 ];
 
-const SAVE_KEY = 'pawsitive-detectives-save-v1';
+const SAVE_KEY = 'pawsitive-detectives-save-v2';
+const LEGACY_SAVE_KEY = 'pawsitive-detectives-save-v1';
 
 function createDefaultState() {
   return {
   money: 120,
   reputation: 0,
-  day: 1,
   agencyLevel: 0,
   caseNumber: 0,
-  activeCase: null,
-  clues: [],
+  cases: [],
+  selectedCase: 0,
   log: 'Welcome to Pawsitive Detectives. Accept your first case, then use the clickable town map to investigate.',
   rescued: [],
   records: [],
@@ -171,10 +206,24 @@ function reloadApp() {
   window.location.reload();
 }
 
+// v1 saves had one `activeCase` with `day`/`clues` on the top level; v2 keeps a `cases` list with those per case.
+function migrateState(saved) {
+  const s = { ...createDefaultState(), ...saved };
+  if (saved.activeCase && !saved.cases) {
+    s.cases = [{ ...saved.activeCase, day: saved.day || 1, clues: saved.clues || [] }];
+  }
+  s.cases = s.cases.map(c => ({ day: 1, clues: [], visited: [], theory: '', ...c }));
+  delete s.activeCase;
+  delete s.day;
+  delete s.clues;
+  s.selectedCase = Math.min(Math.max(0, s.selectedCase || 0), Math.max(0, s.cases.length - 1));
+  return s;
+}
+
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-    return saved ? { ...createDefaultState(), ...saved } : createDefaultState();
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY)) || JSON.parse(localStorage.getItem(LEGACY_SAVE_KEY));
+    return saved ? migrateState(saved) : createDefaultState();
   } catch {
     return createDefaultState();
   }
@@ -217,10 +266,17 @@ function rarityClass(rarity) {
   return `rarity-${(rarity || '').toLowerCase()}`;
 }
 
-function currentPetLocation() {
-  if (!state.activeCase) return null;
-  const path = state.activeCase.path;
-  return path[Math.min(state.day - 1, path.length - 1)];
+function activeCase() {
+  return state.cases[state.selectedCase] || null;
+}
+
+function caseCapacity() {
+  return AGENCY_LEVELS[state.agencyLevel].activeCases;
+}
+
+function currentPetLocation(c = activeCase()) {
+  if (!c) return null;
+  return c.path[Math.min(c.day - 1, c.path.length - 1)];
 }
 
 const BASE_SEARCHES_PER_DAY = 3;
@@ -233,8 +289,8 @@ function searchesLeft() {
   return Math.max(0, searchesPerDay() - (state.searchesUsed || 0));
 }
 
-function safetyRating() {
-  return Math.max(1, 6 - state.day);
+function safetyRating(c = activeCase()) {
+  return Math.max(1, 6 - (c ? c.day : 1));
 }
 
 function trailCaption(safety) {
@@ -347,29 +403,55 @@ function choosePet() {
     if (state.reputation < 650) return index < 8;
     return true;
   });
-  const pool = unlocked.length > 1 ? unlocked.filter(p => p.name !== state.lastPetName) : unlocked;
+  const busy = state.cases.map(c => c.name);
+  let pool = unlocked.filter(p => !busy.includes(p.name));
+  if (pool.length > 1) pool = pool.filter(p => p.name !== state.lastPetName);
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function newCase() {
-  if (state.activeCase && !confirm('Start a different case? Your clues for the current case will be lost.')) return;
+  if (state.cases.length >= caseCapacity()) {
+    state.log = `Your ${AGENCY_LEVELS[state.agencyLevel].name} can only run ${caseCapacity()} case${caseCapacity() === 1 ? '' : 's'} at once. Solve one, drop one, or upgrade the agency.`;
+    render();
+    return;
+  }
   const pet = choosePet();
   state.lastPetName = pet.name;
   state.caseNumber += 1;
-  state.day = 1;
-  state.searchesUsed = 0;
-  state.clues = [];
-  state.activeCase = {
+  state.cases.push({
     id: `${pet.name}-${Date.now()}`,
     ...pet,
+    path: generatePath(pet.personality),
     owner: OWNERS[state.caseNumber % OWNERS.length],
     reward: pet.rarity === 'Legendary' ? 420 : pet.rarity === 'Epic' ? 280 : pet.rarity === 'Rare' ? 190 : 120,
+    day: 1,
+    clues: [],
     visited: [],
     theory: ''
-  };
-  state.log = `<strong>New case:</strong> ${state.activeCase.owner.name} needs help finding ${pet.icon} ${pet.name} the ${pet.species}. Personality: ${pet.personality}.`;
+  });
+  state.selectedCase = state.cases.length - 1;
+  const c = activeCase();
+  state.log = `<strong>New case:</strong> ${c.owner.name} needs help finding ${pet.icon} ${pet.name} the ${pet.species}. Personality: ${pet.personality}.`;
   state.tab = 'map';
   state.tutorialDismissed = true;
+  saveState();
+  render();
+}
+
+function selectCase(i) {
+  if (i < 0 || i >= state.cases.length) return;
+  state.selectedCase = i;
+  saveState();
+  render();
+}
+
+function dropCase() {
+  const c = activeCase();
+  if (!c) return;
+  if (!confirm(`Drop the case for ${c.name}? Its clues will be lost.`)) return;
+  state.cases.splice(state.selectedCase, 1);
+  state.selectedCase = Math.min(state.selectedCase, Math.max(0, state.cases.length - 1));
+  state.log = `You dropped the case for ${c.name}.`;
   saveState();
   render();
 }
@@ -378,48 +460,49 @@ function clueText(c) {
   return typeof c === 'string' ? c : c.text;
 }
 
-function addClue(text, type) {
-  const exists = state.clues.some(c => clueText(c) === text);
-  if (!exists) state.clues.unshift({ text, type });
+function addClue(c, text, type) {
+  const exists = c.clues.some(x => clueText(x) === text);
+  if (!exists) c.clues.unshift({ text, type });
 }
 
 function nextDay() {
-  if (!state.activeCase || tooSoon()) return;
-  state.day += 1;
+  if (!state.cases.length || tooSoon()) return;
   state.searchesUsed = 0;
-  const current = currentPetLocation();
-  // Running costs: pay what the agency owes, but never go below $0.
+  for (const c of state.cases) {
+    c.day += 1;
+    if (Math.random() < 0.35) {
+      addClue(c, `Fresh rumour: a ${c.personality.toLowerCase()} pet may be near ${locationName(currentPetLocation(c))}.`, 'rumour');
+    }
+  }
+  // Running costs: pay what the agency owes once per day, but never go below $0.
   const owed = AGENCY_LEVELS[state.agencyLevel].upkeep;
   const paid = Math.min(owed, state.money);
   state.money -= paid;
   const upkeepNote = owed === 0 ? '' : paid < owed
     ? ` Running costs: you could only pay $${fmt(paid)} of $${fmt(owed)}.`
     : ` Running costs: -$${fmt(paid)}.`;
-  state.log = `<strong>New day.</strong> The trail has moved. Newer clues matter more. Current reward bonus: ${stars(safetyRating())}.${upkeepNote}`;
-  if (Math.random() < 0.35) {
-    addClue(`Fresh rumour: a ${state.activeCase.personality.toLowerCase()} pet may be near ${locationName(current)}.`, 'rumour');
-  }
+  state.log = `<strong>New day.</strong> Every trail has moved. Newer clues matter more. Current reward bonus: ${stars(safetyRating())}.${upkeepNote}`;
   saveState();
   render();
 }
 
 function investigate(id) {
-  if (!state.activeCase || tooSoon()) return;
+  if (!activeCase() || tooSoon()) return;
   if (searchesLeft() === 0) {
     state.log = `<strong>Out of searches for today.</strong> Press Next day to keep looking — the trail will move.`;
     render();
     return;
   }
   state.searchesUsed = (state.searchesUsed || 0) + 1;
-  const pet = state.activeCase;
-  const current = currentPetLocation();
+  const pet = activeCase();
+  const current = currentPetLocation(pet);
   const loc = locationName(id);
 
   if (!pet.visited) pet.visited = [];
   if (!pet.visited.includes(id)) pet.visited.push(id);
 
   if (id === current) {
-    const safety = safetyRating();
+    const safety = safetyRating(pet);
     const reward = pet.reward + safety * 20;
     const rep = 30 + safety * 8;
     const newCompanion = (pet.rarity === 'Epic' || pet.rarity === 'Legendary') && !state.companions.includes(pet.name);
@@ -431,14 +514,14 @@ function investigate(id) {
       rarity: pet.rarity,
       personality: pet.personality,
       foundAt: loc,
-      day: state.day,
+      day: pet.day,
       photo: `${pet.icon} ${pet.name} at ${loc}`
     };
     state.money += reward;
     state.totalEarned += reward;
     state.reputation += rep;
     state.rescued.push(record);
-    state.records.push(`Case ${state.caseNumber}: ${pet.name} the ${pet.species} was found at ${loc} on day ${state.day}. Personality clue: ${pet.personality}.`);
+    state.records.push(`Case ${state.caseNumber}: ${pet.name} the ${pet.species} was found at ${loc} on day ${pet.day}. Personality clue: ${pet.personality}.`);
     state.photos.push(record.photo);
     state.headlines.unshift(generateHeadline(pet, loc));
     if (state.headlines.length > 20) state.headlines.length = 20;
@@ -459,22 +542,22 @@ function investigate(id) {
       thankYou: thankYouTemplate(pet.owner, pet)
     };
     playSuccessChime();
-    state.activeCase = null;
-    state.clues = [];
+    state.cases.splice(state.selectedCase, 1);
+    state.selectedCase = Math.min(state.selectedCase, Math.max(0, state.cases.length - 1));
   } else if (pet.path.includes(id)) {
     const seenDay = pet.path.indexOf(id) + 1;
-    const age = state.day - seenDay;
+    const age = pet.day - seenDay;
     const clue = age <= 0
       ? `${pet.name} has a possible fresh trail near ${loc}.`
       : `${pet.name} was seen at ${loc} around day ${seenDay}. That clue is ${age} day${age === 1 ? '' : 's'} old.`;
-    addClue(clue, age <= 0 ? 'fresh' : 'stale');
+    addClue(pet, clue, age <= 0 ? 'fresh' : 'stale');
     state.log = `<strong>Useful clue:</strong> ${clue}`;
     playClickTick();
   } else {
     const locInfo = LOCATIONS.find(l => l.id === id);
     const template = NO_SIGN_TEMPLATES[Math.floor(Math.random() * NO_SIGN_TEMPLATES.length)];
     const clue = template(pet, loc, locInfo);
-    addClue(clue, 'dead-end');
+    addClue(pet, clue, 'dead-end');
     state.log = `<strong>Search result:</strong> ${clue}`;
     playMissTone();
   }
@@ -502,6 +585,7 @@ function resetGame() {
   if (!confirm('Reset the agency and start again?')) return;
   state = createDefaultState();
   localStorage.removeItem(SAVE_KEY);
+  localStorage.removeItem(LEGACY_SAVE_KEY);
   render();
 }
 
@@ -524,7 +608,7 @@ function importSave() {
   if (!code) return;
   try {
     const parsed = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
-    state = { ...createDefaultState(), ...parsed };
+    state = migrateState(parsed);
     saveState();
     render();
   } catch {
@@ -573,10 +657,10 @@ function closePhoto() {
 }
 
 function saveTheory() {
-  if (!state.activeCase) return;
+  if (!activeCase()) return;
   const input = document.getElementById('theory-input');
   if (!input) return;
-  state.activeCase.theory = input.value;
+  activeCase().theory = input.value;
   saveState();
   render();
 }
@@ -592,8 +676,9 @@ function headerHtml() {
       <div class="stats">
         <span class="pill">💰 $${fmt(state.money)}</span>
         <span class="pill">🏆 Rep ${fmt(state.reputation)}</span>
-        <span class="pill">📅 Case Day ${state.day}</span>
-        ${state.activeCase ? `<span class="pill">🔎 ${searchesLeft()}/${searchesPerDay()} searches</span>` : ''}
+        ${activeCase() ? `<span class="pill">📅 Case Day ${activeCase().day}</span>` : ''}
+        <span class="pill">📂 ${state.cases.length}/${caseCapacity()} cases</span>
+        ${activeCase() ? `<span class="pill">🔎 ${searchesLeft()}/${searchesPerDay()} searches</span>` : ''}
         <span class="pill">🎖️ ${caseTier()}</span>
         <span class="pill">🏢 ${AGENCY_LEVELS[state.agencyLevel].name}</span>
         <button class="pill sound-toggle" onclick="toggleSound()" aria-label="${state.soundOn ? 'Mute sound effects' : 'Unmute sound effects'}">${state.soundOn ? '🔊' : '🔇'}</button>
@@ -609,7 +694,7 @@ function headerHtml() {
 
 function casePanelHtml() {
   const nextLevel = AGENCY_LEVELS[state.agencyLevel + 1];
-  if (!state.activeCase) {
+  if (!activeCase()) {
     const progress = agencyProgress();
     return `
       <aside class="card case-card">
@@ -628,10 +713,16 @@ function casePanelHtml() {
       </aside>
     `;
   }
-  const pet = state.activeCase;
+  const pet = activeCase();
+  const canAddCase = state.cases.length < caseCapacity();
+  const switcher = state.cases.length > 1 ? `
+      <div class="case-switcher">
+        ${state.cases.map((c, i) => `<button class="btn ${i === state.selectedCase ? 'blue' : 'ghost'} btn-inline" onclick="selectCase(${i})">${c.icon} ${c.name} · day ${c.day}</button>`).join('')}
+      </div>` : '';
   return `
     <aside class="card case-card">
-      <h2>🔎 Active Case <span class="case-counter">#${state.caseNumber}</span></h2>
+      <h2>🔎 Active Case <span class="case-counter">${state.cases.length}/${caseCapacity()}</span></h2>
+      ${switcher}
       <div class="case-pet">
         <div class="pet-name">${pet.icon} ${pet.name}</div>
         <div class="pet-meta">${pet.species} • <span class="rarity-badge ${rarityClass(pet.rarity)}">${pet.rarity}</span></div>
@@ -645,10 +736,11 @@ function casePanelHtml() {
           <div class="safety-hint">${trailCaption(safetyRating())}</div>
         </div>
       </div>
-      <p>This build uses your preferred difficulty: pets move over days. There is no energy bar, no hard timer and no lives.</p>
+      <p>Pets move over days. Searches are shared between all your cases each day. No timer, no lives.</p>
       <div class="actions">
         <button class="btn blue" onclick="nextDay()">Next day</button>
-        <button class="btn secondary" onclick="newCase()">Try a different case</button>
+        ${canAddCase ? '<button class="btn good" onclick="newCase()">Take another case</button>' : ''}
+        <button class="btn secondary" onclick="dropCase()">Drop this case</button>
       </div>
     </aside>
   `;
@@ -669,7 +761,7 @@ function tabsHtml() {
 }
 
 function mapHtml() {
-  const visited = state.activeCase?.visited || [];
+  const visited = activeCase()?.visited || [];
   return `
     <section class="card">
       <h2>🗺️ Town Map</h2>
@@ -700,18 +792,19 @@ const CLUE_TYPE_META = {
 };
 
 function notebookHtml() {
-  const clues = state.clues.length ? state.clues.map(c => {
+  const current = activeCase();
+  const clues = current && current.clues.length ? current.clues.map(c => {
     const text = clueText(c);
     const type = typeof c === 'string' ? 'note' : c.type;
     const meta = CLUE_TYPE_META[type] || CLUE_TYPE_META.note;
     return `<div class="item ${meta.cls}">${meta.icon} ${text}</div>`;
   }).join('') : `<div class="item">No clues yet. <button class="btn ghost btn-inline" onclick="setTab('map')">Go investigate →</button></div>`;
-  const theorySection = state.activeCase ? `
+  const theorySection = current ? `
     <div class="theory-box">
       <label for="theory-input"><b>Your theory:</b></label>
-      <textarea id="theory-input" class="theory-input" placeholder="What do you think is going on?">${escapeHtml(state.activeCase.theory || '')}</textarea>
+      <textarea id="theory-input" class="theory-input" placeholder="What do you think is going on?">${escapeHtml(current.theory || '')}</textarea>
       <button class="btn secondary" onclick="saveTheory()">💾 Save theory</button>
-      ${state.activeCase.theory ? '<span class="theory-saved-note">✓ saved</span>' : ''}
+      ${current.theory ? '<span class="theory-saved-note">✓ saved</span>' : ''}
     </div>
   ` : '<div class="item">Accept a case to start recording your theories.</div>';
   return `
@@ -799,7 +892,7 @@ function agencyHtml() {
     <section class="card">
       <h2>🏢 Agency</h2>
       <div class="item"><b>Current HQ:</b> ${level.name}<br><small>${level.desc}</small></div>
-      <div class="item"><b>Active case capacity:</b> ${level.activeCases}</div>
+      <div class="item"><b>Active case capacity:</b> ${level.activeCases} (${state.cases.length} running)</div>
       <div class="item"><b>Searches per day:</b> ${searchesPerDay()}</div>
       <div class="item"><b>Running costs:</b> ${level.upkeep ? `$${fmt(level.upkeep)} per case day` : 'Free — the garage costs nothing to run'}</div>
       <div class="item"><b>Companions:</b> ${companions}</div>
