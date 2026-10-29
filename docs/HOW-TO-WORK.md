@@ -27,6 +27,11 @@ There's no CI wired up for this repo yet. If a task adds meaningful game-logic c
 proposing a lightweight smoke-test harness as a `docs/TASK_BOARD.md` item rather than skipping
 verification — but don't block small changes on that not existing yet.
 
+## Web logic test
+```bash
+node tests/web-logic.test.js   # no browser needed; prints ok/FAIL per check
+```
+
 ## Godot port (`godot/`)
 ```bash
 godot4 --headless --path godot --script tests/smoke.gd   # logic tests; prints ALL PASSED

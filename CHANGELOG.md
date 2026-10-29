@@ -2,6 +2,10 @@
 
 One line per shipped change, newest on top.
 
+- 2026-10-29 — feat: multiple active cases (up to the agency level's capacity; next day moves every trail, the
+  daily search budget is shared) and personality-driven trails (4 distinct stops, at least 2 the personality
+  favours), in both the web app and the Godot port. Save key bumped to `...-save-v2` with automatic migration
+  of v1 saves and v1 save codes. Added `tests/web-logic.test.js`. Graduated the personality-movement task.
 - 2026-10-28 — feat: daily search limit (3 + 1 per agency level) and agency running costs charged on each Next day
   ($0/10/25/50/90 by level, never below $0), in both the web app and the Godot port. New save field `searchesUsed`
   is additive (old saves load fine, no `SAVE_KEY` bump). Service-worker cache bumped to v4.

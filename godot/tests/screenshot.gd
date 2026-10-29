@@ -18,14 +18,19 @@ func _ready() -> void:
 	main.apply_safe_area(Rect2i(110, 30, 1490, 690), Vector2i(1600, 720))
 	main.action_bar.get_child(0).pressed.emit()   # "Accept new case" through the real button
 	await _shot(out, "2-case")
-	var pet = main.game.state.activeCase
-	main._on_investigate(pet.path[1])   # on its trail, but not where it is today
+	main.game.state.agencyLevel = 1
+	main._on_new_case()
+	await _shot(out, "2b-twocases")
+	main.game.select_case(0)
+	main._commit()
+	var pet = main.game.active_case()
+	main._on_investigate(pet.path[1] if pet.path[1] != pet.path[0] else pet.path[2])   # on its trail, but not where it is today
 	main._on_investigate("vet" if not pet.path.has("vet") else "beach")
 	main.tab_container.current_tab = 1
 	await _shot(out, "3-notebook")
 	main.tab_container.current_tab = 0
 	main.action_bar.get_child(0).pressed.emit()   # "Next day" through the real button
-	print("DAY after pressing Next day: ", main.game.state.day)
+	print("DAY after pressing Next day: ", main.game.active_case().day)
 	await _shot(out, "3b-nextday")
 	for i in 2:
 		main._on_next_day()

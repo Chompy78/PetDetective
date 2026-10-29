@@ -11,6 +11,19 @@ Architectural/process decisions and the *why* behind them. Format:
 **Status:** Active | Superseded by D-...
 ```
 
+## D-2026-10-29-multi-case-personality — Per-case state, save v2, generated personality trails
+**Context:** The agency text promised several active cases, and pet personality only changed flavour text. Both
+needed the single global `activeCase`/`day`/`clues` replaced.
+**Options:** (1) keep one case and just reword the text; (2) a `cases` list with `day`/`clues` per case and a
+shared daily search budget; (3) per-case search budgets.
+**Decision:** (2). `SAVE_KEY` bumped to v2; `migrateState()` (web) / `_merge_over_defaults()` (Godot) convert v1
+saves and v1 save codes. Trails are generated per case: 4 distinct places, at least 2 from
+`PERSONALITY_AFFINITY` (which matches `PERSONALITY_TIPS`).
+**Why:** A shared budget makes taking more cases a real trade-off. Distinct stops remove the repeat-location
+problems that got the earlier attempt reverted (misdated clues, "trail has moved" while it hadn't), and the
+guaranteed on-personality stops keep the tips true.
+**Status:** Active.
+
 ## D-2026-10-28-search-limit-upkeep — Limit searches per day and charge agency running costs
 **Context:** Players could search all 12 places on day 1 for free, which made the moving trail and clue ages
 pointless.

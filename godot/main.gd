@@ -201,6 +201,14 @@ func _on_investigate(id: String) -> void:
 	if not game.celebration.is_empty():
 		_show_celebration()
 
+func _on_select_case(i: int) -> void:
+	game.select_case(i)
+	_commit()
+
+func _on_drop() -> void:
+	game.drop_case()
+	_commit()
+
 func _on_next_day() -> void:
 	game.next_day()
 	_commit()
@@ -308,10 +316,16 @@ func render() -> void:
 	header_box.add_child(title)
 	header_box.add_child(_label("💰 $%d" % s.money, 18, Color("15803d"), true))
 	header_box.add_child(_label("⭐ %d Rep — %s" % [s.reputation, game.tier_name()], 16))
-	header_box.add_child(_label("📅 Day %d" % s.day, 16))
-	if s.activeCase != null:
+	var cur = game.active_case()
+	if cur != null:
+		header_box.add_child(_label("📅 Day %d" % cur.day, 16))
+	header_box.add_child(_label("📂 %d/%d cases" % [s.cases.size(), game.case_capacity()], 16))
+	if cur != null:
 		header_box.add_child(_label("🔎 %d/%d searches" % [game.searches_left(), game.searches_per_day()], 16, Color("0369a1") if game.searches_left() > 0 else Color("dc2626"), true))
 	header_box.add_child(_button("🔊 On" if s.soundOn else "🔇 Off", Color("6b7280"), _on_toggle_sound))
+	for hl in header_box.get_children():
+		if hl is Label:
+			hl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	log_label.text = s.log
 	_render_actions()
 
@@ -326,12 +340,14 @@ func _render_actions() -> void:
 	_clear(action_bar)
 	var big := Vector2(0, 52)
 	var buttons: Array[Button] = []
-	if game.state.activeCase == null:
+	if game.state.cases.is_empty():
 		buttons.append(_button("🔍 Accept new case", Color("22c55e"), _on_new_case))
 	else:
 		buttons.append(_button("📅 Next day", Color("3b82f6"), _on_next_day))
-		buttons.append(_button("↻ Different case", Color("6b7280"), func():
-			_confirm("Start a different case? Your clues for the current case will be lost.", _on_new_case)))
+		if game.state.cases.size() < game.case_capacity():
+			buttons.append(_button("➕ Take another case", Color("22c55e"), _on_new_case))
+		buttons.append(_button("✖ Drop case", Color("6b7280"), func():
+			_confirm("Drop the case for %s? Its clues will be lost." % game.active_case().name, _on_drop)))
 	for b in buttons:
 		b.custom_minimum_size = big
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -349,7 +365,7 @@ func _render_map(box: VBoxContainer) -> void:
 	case_card.custom_minimum_size = Vector2(320, 0)
 	case_card.size_flags_horizontal = Control.SIZE_FILL
 	var cv := _inner(case_card)
-	var pet = game.state.activeCase
+	var pet = game.active_case()
 	if pet == null:
 		cv.add_child(_label("📋 Case Board", 20, INK, true))
 		cv.add_child(_label("No active case. Start a new case to help a lost pet."))
@@ -363,7 +379,13 @@ func _render_map(box: VBoxContainer) -> void:
 		cv.add_child(_button("⚠️ Reset save", Color("ef4444"), _on_reset))
 	else:
 		var safety := game.safety_rating()
-		cv.add_child(_label("🔎 Active Case #%d" % game.state.caseNumber, 20, INK, true))
+		cv.add_child(_label("🔎 Active Case %d/%d" % [game.state.cases.size(), game.case_capacity()], 20, INK, true))
+		if game.state.cases.size() > 1:
+			var sw := HFlowContainer.new()
+			for i in game.state.cases.size():
+				var cc: Dictionary = game.state.cases[i]
+				sw.add_child(_button("%s %s · day %d" % [cc.icon, cc.name, cc.day], Color("3b82f6") if i == int(game.state.selectedCase) else Color("94a3b8"), _on_select_case.bind(i)))
+			cv.add_child(sw)
 		cv.add_child(_label("%s %s" % [pet.icon, pet.name], 22, INK, true))
 		cv.add_child(_label("%s •" % pet.species))
 		cv.add_child(_badge(pet.rarity))
@@ -401,14 +423,15 @@ func _render_notebook(box: VBoxContainer) -> void:
 	var v := _inner(card)
 	v.add_child(_label("📓 Detective Notebook", 20, INK, true))
 	var s := game.state
-	if s.activeCase == null:
+	var cur = game.active_case()
+	if cur == null:
 		v.add_child(_label("Accept a case to start taking notes."))
 	else:
-		v.add_child(_label("Clues for %s %s (newest first):" % [s.activeCase.icon, s.activeCase.name], 15))
-		if s.clues.is_empty():
+		v.add_child(_label("Clues for %s %s (newest first):" % [cur.icon, cur.name], 15))
+		if cur.clues.is_empty():
 			v.add_child(_label("No clues yet — investigate a place on the map."))
 		const META := {"fresh": "🟢", "stale": "🟡", "dead-end": "⚪", "rumour": "💬"}
-		for c in s.clues:
+		for c in cur.clues:
 			var text: String = c if c is String else c.text
 			var type: String = "" if c is String else c.type
 			v.add_child(_label("%s %s" % [META.get(type, "🔎"), text], 15))
@@ -416,11 +439,11 @@ func _render_notebook(box: VBoxContainer) -> void:
 		var theory := TextEdit.new()
 		theory.custom_minimum_size = Vector2(0, 90)
 		theory.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-		theory.text = str(s.activeCase.get("theory", ""))
+		theory.text = str(cur.get("theory", ""))
 		theory.placeholder_text = "Where do you think the pet is heading?"
 		v.add_child(theory)
 		v.add_child(_button("Save theory", Color("3b82f6"), func():
-			s.activeCase.theory = theory.text
+			cur.theory = theory.text
 			s.log = "Theory saved to your notebook."
 			game.save()
 			log_label.text = s.log))
@@ -499,7 +522,7 @@ func _render_agency(box: VBoxContainer) -> void:
 	var v := _inner(card)
 	v.add_child(_label("🏢 Agency", 20, INK, true))
 	v.add_child(_label("Current HQ: %s — %s" % [lvl.name, lvl.desc]))
-	v.add_child(_label("Active case capacity: %d" % lvl.activeCases))
+	v.add_child(_label("Active case capacity: %d (%d running)" % [lvl.activeCases, s.cases.size()]))
 	v.add_child(_label("Searches per day: %d" % game.searches_per_day()))
 	v.add_child(_label("Running costs: %s" % (("$%d per case day" % lvl.upkeep) if lvl.upkeep > 0 else "Free — the garage costs nothing to run")))
 	var nxt_i: int = int(s.agencyLevel) + 1

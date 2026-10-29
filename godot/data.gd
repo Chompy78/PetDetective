@@ -18,17 +18,55 @@ const LOCATIONS := [
 ]
 
 const PET_BLUEPRINTS := [
-	{"name": "Pickles", "species": "Corgi", "icon": "🐶", "rarity": "Common", "personality": "Food Lover", "path": ["school", "park", "bakery", "market"]},
-	{"name": "Mochi", "species": "Rabbit", "icon": "🐰", "rarity": "Common", "personality": "Shy", "path": ["park", "forest", "library", "homes"]},
-	{"name": "Sparkles", "species": "Parrot", "icon": "🦜", "rarity": "Rare", "personality": "Social Butterfly", "path": ["petshop", "school", "park", "plaza"]},
-	{"name": "Socks", "species": "Cat", "icon": "🐱", "rarity": "Common", "personality": "Hide-and-Seek Champion", "path": ["homes", "library", "forest", "homes"]},
-	{"name": "Buddy", "species": "Labrador", "icon": "🐕", "rarity": "Common", "personality": "Water Chaser", "path": ["park", "river", "beach", "river"]},
-	{"name": "Noodle", "species": "Ferret", "icon": "🦦", "rarity": "Rare", "personality": "Collector", "path": ["petshop", "market", "library", "homes"]},
-	{"name": "Kiwi", "species": "Macaw", "icon": "🦜", "rarity": "Epic", "personality": "Attention Seeker", "path": ["plaza", "school", "market", "park"]},
-	{"name": "Pepper", "species": "Gecko", "icon": "🦎", "rarity": "Epic", "personality": "Warmth Seeker", "path": ["petshop", "bakery", "market", "vet"]},
-	{"name": "Goldie", "species": "Show Retriever", "icon": "🐕", "rarity": "Legendary", "personality": "Champion", "path": ["homes", "plaza", "market", "vet"]},
-	{"name": "Whiskerbell", "species": "Show Cat", "icon": "🐈", "rarity": "Legendary", "personality": "Royal", "path": ["library", "plaza", "homes", "vet"]},
+	{"name": "Pickles", "species": "Corgi", "icon": "🐶", "rarity": "Common", "personality": "Food Lover"},
+	{"name": "Mochi", "species": "Rabbit", "icon": "🐰", "rarity": "Common", "personality": "Shy"},
+	{"name": "Sparkles", "species": "Parrot", "icon": "🦜", "rarity": "Rare", "personality": "Social Butterfly"},
+	{"name": "Socks", "species": "Cat", "icon": "🐱", "rarity": "Common", "personality": "Hide-and-Seek Champion"},
+	{"name": "Buddy", "species": "Labrador", "icon": "🐕", "rarity": "Common", "personality": "Water Chaser"},
+	{"name": "Noodle", "species": "Ferret", "icon": "🦦", "rarity": "Rare", "personality": "Collector"},
+	{"name": "Kiwi", "species": "Macaw", "icon": "🦜", "rarity": "Epic", "personality": "Attention Seeker"},
+	{"name": "Pepper", "species": "Gecko", "icon": "🦎", "rarity": "Epic", "personality": "Warmth Seeker"},
+	{"name": "Goldie", "species": "Show Retriever", "icon": "🐕", "rarity": "Legendary", "personality": "Champion"},
+	{"name": "Whiskerbell", "species": "Show Cat", "icon": "🐈", "rarity": "Legendary", "personality": "Royal"},
 ]
+
+## Places each personality really favours (these match the advice in PERSONALITY_TIPS).
+const PERSONALITY_AFFINITY := {
+	"Food Lover": ["bakery", "market", "homes"],
+	"Shy": ["library", "forest", "homes"],
+	"Social Butterfly": ["plaza", "school", "market"],
+	"Hide-and-Seek Champion": ["homes", "library", "forest"],
+	"Water Chaser": ["river", "beach", "park"],
+	"Collector": ["petshop", "market", "library"],
+	"Attention Seeker": ["plaza", "school"],
+	"Warmth Seeker": ["bakery", "vet"],
+	"Champion": ["homes", "plaza", "vet"],
+	"Royal": ["library", "plaza", "homes"],
+}
+const PATH_LENGTH := 4
+const PATH_ON_PERSONALITY_STOPS := 2
+
+## A 4-stop trail with no repeated place and at least PATH_ON_PERSONALITY_STOPS places the personality favours.
+static func generate_path(personality: String, rng: RandomNumberGenerator) -> Array:
+	var favoured: Array = GameData.PERSONALITY_AFFINITY.get(personality, []).duplicate()
+	_shuffle(favoured, rng)
+	var picked: Array = favoured.slice(0, PATH_ON_PERSONALITY_STOPS)
+	var others: Array = []
+	for l in LOCATIONS:
+		if not picked.has(l.id):
+			others.append(l.id)
+	_shuffle(others, rng)
+	while picked.size() < PATH_LENGTH:
+		picked.append(others.pop_back())
+	_shuffle(picked, rng)
+	return picked
+
+static func _shuffle(a: Array, rng: RandomNumberGenerator) -> void:
+	for i in range(a.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var t = a[i]
+		a[i] = a[j]
+		a[j] = t
 
 const AGENCY_LEVELS := [
 	{"name": "Garage Office", "cost": 0, "upkeep": 0, "activeCases": 1, "desc": "A desk, a notebook and big detective dreams."},
