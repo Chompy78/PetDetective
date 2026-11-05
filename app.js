@@ -208,7 +208,11 @@ function reloadApp() {
 
 // v1 saves had one `activeCase` with `day`/`clues` on the top level; v2 keeps a `cases` list with those per case.
 function migrateState(saved) {
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved) || typeof saved.money !== 'number') {
+    throw new Error('not a save');
+  }
   const s = { ...createDefaultState(), ...saved };
+  if (!Array.isArray(s.cases)) s.cases = [];
   if (saved.activeCase && !saved.cases) {
     s.cases = [{ ...saved.activeCase, day: saved.day || 1, clues: saved.clues || [] }];
   }
@@ -221,12 +225,15 @@ function migrateState(saved) {
 }
 
 function loadState() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SAVE_KEY)) || JSON.parse(localStorage.getItem(LEGACY_SAVE_KEY));
-    return saved ? migrateState(saved) : createDefaultState();
-  } catch {
-    return createDefaultState();
+  for (const key of [SAVE_KEY, LEGACY_SAVE_KEY]) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) return migrateState(JSON.parse(raw));
+    } catch {
+      // unreadable save under this key: try the older one
+    }
   }
+  return createDefaultState();
 }
 
 function saveState() {

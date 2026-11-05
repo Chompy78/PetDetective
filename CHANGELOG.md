@@ -2,6 +2,9 @@
 
 One line per shipped change, newest on top.
 
+- 2026-11-05 — fix(web): save loading and import are stricter. A pasted code that is `{}`, a number, or has no `money` is
+  rejected instead of wiping the save, a non-list `cases` no longer throws, and a corrupt v2 save falls back to the v1
+  save. Service-worker cache bumped to v6. Godot has the same gaps (see review notes), not yet fixed.
 - 2026-11-05 — feat(godot): cartoon art drawn in code (`godot/art.gd`): a portrait for each of the 10 pets (Notebook,
   Collection) and a badge for each of the 12 locations (Map), with emoji as fallback. No image files, no downloads. Android build 1.3.0 (code 5).
 - 2026-11-05 — test/docs: `node tests/parity.js` checks that 11 game tables match between `app.js` and
