@@ -30,6 +30,7 @@ Branch `chore/godot-parity`. The two versions share rules by copy, not by code.
 
 ```text
 - When a rule changes in app.js, change game.gd/data.gd too (and the reverse), and extend tests/smoke.gd.
+- Done: `node tests/parity.js` now checks the data tables. Still manual: logic (investigate, next day, save migration).
 ```
 
 
