@@ -409,7 +409,17 @@ func _render_map(box: VBoxContainer) -> void:
 	grid.add_theme_constant_override("v_separation", 8)
 	for l in GameData.LOCATIONS:
 		var visited: bool = pet != null and pet.visited.has(l.id)
-		var b := _button("%s\n%s" % [l.icon, l.name], Color("0ea5e9") if not visited else Color("94a3b8"), _on_investigate.bind(l.id))
+		var has_art := Art.has_loc(l.id)
+		var b := _button("%s\n%s" % ["" if has_art else l.icon, l.name], Color("0ea5e9") if not visited else Color("94a3b8"), _on_investigate.bind(l.id))
+		if has_art:
+			var badge := Art.loc(l.id, 28)
+			badge.anchor_left = 0.5
+			badge.anchor_right = 0.5
+			badge.offset_left = -14
+			badge.offset_right = 14
+			badge.offset_top = 5
+			badge.offset_bottom = 33
+			b.add_child(badge)
 		b.disabled = pet == null
 		b.custom_minimum_size = Vector2(110, 72)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -427,6 +437,8 @@ func _render_notebook(box: VBoxContainer) -> void:
 	if cur == null:
 		v.add_child(_label("Accept a case to start taking notes."))
 	else:
+		if Art.has_pet(cur.name):
+			v.add_child(Art.pet(cur.name, 88))
 		v.add_child(_label("Clues for %s %s (newest first):" % [cur.icon, cur.name], 15))
 		if cur.clues.is_empty():
 			v.add_child(_label("No clues yet — investigate a place on the map."))
@@ -461,7 +473,7 @@ func _render_collection(box: VBoxContainer) -> void:
 	grid.columns = 4
 	for p in s.rescued:
 		var c := _card()
-		_inner(c).add_child(_label(p.icon, 34))
+		_inner(c).add_child(Art.pet(p.name, 72) if Art.has_pet(p.name) else _label(p.icon, 34))
 		_inner(c).add_child(_label(p.name, 16, INK, true))
 		_inner(c).add_child(_badge(p.rarity))
 		_inner(c).add_child(_label("Found at %s" % p.foundAt, 13, Color("6b7280")))
