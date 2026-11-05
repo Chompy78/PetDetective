@@ -2,10 +2,11 @@
 
 One line per shipped change, newest on top.
 
+- 2026-11-05 — feat(godot): cartoon art drawn in code (`godot/art.gd`): a portrait for each of the 10 pets (Notebook,
+  Collection) and a badge for each of the 12 locations (Map), with emoji as fallback. No image files, no downloads.
 - 2026-11-05 — test/docs: `node tests/parity.js` checks that 11 game tables match between `app.js` and
   `godot/data.gd` (confirmed it fails on a deliberate mismatch); added `docs/ART-GUIDE.md` (style, prompt prefix,
   ~60-asset checklist) for later AI-made graphics. Sync task narrowed to logic only.
-
 - 2026-10-29 — feat: multiple active cases (up to the agency level's capacity; next day moves every trail, the
   daily search budget is shared) and personality-driven trails (4 distinct stops, at least 2 the personality
   favours), in both the web app and the Godot port. Save key bumped to `...-save-v2` with automatic migration
