@@ -287,8 +287,15 @@ func _merge_over_defaults(saved: Dictionary) -> Dictionary:
 		c["day"] = int(saved.get("day", 1))
 		c["clues"] = saved.get("clues", [])
 		s.cases = [c]
+	if not (s.cases is Array):
+		s.cases = []
+	s.agencyLevel = clampi(int(s.agencyLevel), 0, GameData.AGENCY_LEVELS.size() - 1)
+	s.money = maxi(0, int(s.money))
 	var fixed: Array = []
 	for c in s.cases:
+		# drop entries that are not real cases (no pet path) instead of crashing later
+		if not (c is Dictionary) or not (c.get("path") is Array) or c.path.is_empty() or not c.has("name"):
+			continue
 		var cc := {"day": 1, "clues": [], "visited": [], "theory": ""}
 		cc.merge(c, true)
 		fixed.append(cc)
