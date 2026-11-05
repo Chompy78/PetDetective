@@ -32,6 +32,14 @@ verification — but don't block small changes on that not existing yet.
 node tests/web-logic.test.js   # no browser needed; prints ok/FAIL per check
 ```
 
+## Web/Godot parity check
+```bash
+node tests/parity.js   # compares game-rule tables in app.js vs godot/data.gd; exits 1 on any mismatch
+```
+Text-parses both files (no Godot needed) and diffs LOCATIONS, PET_BLUEPRINTS, OWNERS, AGENCY_LEVELS (incl.
+upkeep), PERSONALITY_AFFINITY, PATH_LENGTH, PATH_ON_PERSONALITY_STOPS, BASE_SEARCHES_PER_DAY, RARITY_RANK,
+rarity rewards and REPUTATION_TIERS. Run it after editing any table in either port.
+
 ## Godot port (`godot/`)
 ```bash
 godot4 --headless --path godot --script tests/smoke.gd   # logic tests; prints ALL PASSED
