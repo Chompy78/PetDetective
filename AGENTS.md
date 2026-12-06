@@ -86,6 +86,18 @@ Before finishing a task:
   sessions — don't force one for a one-line fix).
 - **Graduate:** when a `docs/TASK_BOARD.md` task is DONE, move it into `CHANGELOG.md` in the same change.
 
+## Agent queue (small unattended helper tasks)
+John can send one small task for this repo through his home server's agent queue: Claude edits a copy of the
+text files and writes a patch, Codex checks it, and John decides. Nothing is applied automatically, and
+Claude has no shell, so it cannot run `npm`, tests or the build (it lists that under `COULD NOT:`). Plan:
+`home-server-setup/plans/2026-12-06-agent-job-queue.md`.
+- Suits: one clear, small change, such as a typo or an obvious small bug. Name the file if you know it.
+- Does not suit: anything that needs the build or tests to judge, art or binary files, or a large refactor.
+- Seen so far (6 Dec 2026, a trial run): asked for one small safe fix, it found nothing it was sure about and
+  changed nothing, which is the right answer. Applying a patch still means running the project's own checks and
+  adding the CHANGELOG line by hand.
+- Add a line here whenever a queue run gets something wrong in this repo, so the next run reads it.
+
 ## Technical Access ≠ Scope
 Any AI session without real technical permission-scoping (i.e. most sessions — Claude Code with enforced
 deny-rules is the exception) should not read or edit files belonging to a different project than this one,

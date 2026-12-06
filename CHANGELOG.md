@@ -2,6 +2,7 @@
 
 One line per shipped change, newest on top.
 
+- 2026-12-06 — docs: AGENTS.md gained an "Agent queue" section (what the home-server agent queue suits; John approved)
 - 2026-11-05 — fix(web): save loading and import are stricter. A pasted code that is `{}`, a number, or has no `money` is
   rejected instead of wiping the save, a non-list `cases` no longer throws, and a corrupt v2 save falls back to the v1
   save. Service-worker cache bumped to v6. Godot: loading or importing a save now fixes a bad agency level, negative money, and drops broken cases.
