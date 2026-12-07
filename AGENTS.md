@@ -7,6 +7,13 @@ Pawsitive Detectives is a static, vanilla-JS browser PWA (a pet-detective game f
 frameworks, no build step, no npm, no backend. It runs entirely client-side; the only "server" is a local
 static file server for testing (service workers require `http://`, not `file://`).
 
+## Ultimate goal
+
+A pet-detective game for kids aged 8 to 14, ending up as a Godot game, that never loses a player's saved progress.
+
+Every task, plan and decision brief is checked against this goal. Work that does not move it is flagged to
+park or drop. Set by John, 7 December 2026.
+
 ## Active Priorities
 - **Current focus:** see `docs/TASK_BOARD.md` for open engineering work. This is a fresh scaffold — the
   board starts empty; fold in real priorities as they come up.
