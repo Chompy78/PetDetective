@@ -81,6 +81,7 @@ here); new subsystem with no existing analog in the codebase.
 touching the existing case-solving flow.
 
 ## Witness relationship system — TODO
+**Decided 7 Dec 2026 (D-2026-12-07-decision-briefs-round-1):** build option 1, a quality-only clue bonus (tag a real clue 'fresh' or cut clue noise; never reveal an exact location). The `defaultState` fix it waited on shipped 2026-10-28.
 Branch `feat/witness-relationships`. Recurring owners (from `OWNERS`) build affinity over repeat cases and
 give better clues.
 **Effort:** medium-high · **Risk:** medium — reasonable default exists (track affinity per owner name,
@@ -448,20 +449,6 @@ frequent one.
 **Done when:** a player can spend money for a guaranteed useful clue, and the control correctly disables
 when they can't afford it.
 
-## Case expiration / real stakes — TODO
-Branch `feat/case-expiration`. Cases currently never truly fail.
-**Effort:** medium · **Risk:** medium — conflicts with the game's own stated "no timers" design pillar; a
-human should decide whether this is even wanted before it's built.
-
-```text
-- Human decision needed first: whether this contradicts the intended difficulty philosophy enough to skip
-  entirely (flag before building).
-- If approved, cap days per case (e.g. day 8) after which the case is marked lost with a gentle, non-
-  punitive in-fiction outcome.
-```
-
-**Done when:** a human has explicitly approved building this, given it changes a stated design principle.
-
 ## Procedural per-playthrough pet paths — TODO
 Branch `feat/procedural-paths`. Improve replay value beyond today's fixed 4-stop paths per pet.
 **Effort:** medium · **Risk:** medium — risks breaking the hand-written personality tips that assume
@@ -683,20 +670,6 @@ Branch `docs/repo-metadata`. Pure housekeeping.
 
 **Done when:** the repo page shows a description and topics.
 
-## Move save data to IndexedDB — TODO
-Branch `feat/indexeddb-save`. More headroom than `localStorage`.
-**Effort:** high · **Risk:** high — touches the single highest-risk area in the codebase (the only
-persistence layer); only worth doing if a real limit is actually hit.
-
-```text
-- Human decision needed first: confirm there's an actual localStorage limitation being hit before starting
-  (flag before building).
-- If approved, design a migration path from the existing `SAVE_KEY` localStorage blob to IndexedDB, keeping
-  `exportSave`/`importSave` working.
-```
-
-**Done when:** a human has confirmed the need, and existing saves migrate to IndexedDB without data loss.
-
 ## Text-to-speech for clues — TODO
 Branch `feat/tts-clues`. Genuinely useful for the younger end of an 8-14 audience.
 **Effort:** medium · **Risk:** low — additive, opt-in via the Web Speech API, no effect when
@@ -743,29 +716,6 @@ Branch `docs/contributing`. A place for a family member to suggest a feature.
 
 **Done when:** the file exists and is linked from `README.md`.
 
-## Custom GitHub Pages domain — TODO
-Branch `docs/custom-domain`. Cosmetic convenience with a real-world cost attached.
-**Effort:** low · **Risk:** low — repo-settings + DNS change, no code change; needs a human-owned domain.
-
-```text
-- Human decision needed first: is there a domain to use (flag before building — this has a real-world
-  cost).
-- If yes, configure it in Pages settings and add a `CNAME` file.
-```
-
-**Done when:** the site resolves at the chosen custom domain.
-
-## Parent dashboard view — TODO
-Branch `feat/parent-dashboard`. Real scope growth for a project meant to stay simple.
-**Effort:** high · **Risk:** medium — needs a human decision on whether it's wanted at all.
-
-```text
-- Human decision needed first: is this in scope for the project's stated simplicity goal (flag before
-  building).
-```
-
-**Done when:** a human has explicitly approved building this before any code is written.
-
 ## Promo/screenshot assets — TODO
 Branch `docs/promo-assets`. Asset creation only, no code change.
 **Effort:** low · **Risk:** low.
@@ -775,16 +725,6 @@ Branch `docs/promo-assets`. Asset creation only, no code change.
 ```
 
 **Done when:** a small set of promo screenshots exists in the repo or a shared location.
-
-## Localization/i18n scaffold — TODO
-Branch `feat/i18n-scaffold`. Premature unless another language is actually planned.
-**Effort:** high · **Risk:** medium — real effort for a currently single-language, single-family project.
-
-```text
-- Human decision needed first: is another language actually planned (flag before building).
-```
-
-**Done when:** a human has confirmed a specific target language before any scaffolding work starts.
 
 ## Local-only playtime analytics — TODO
 Branch `feat/playtime-stats`. Additive, local-only (no external tracking).

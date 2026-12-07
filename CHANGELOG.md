@@ -2,6 +2,7 @@
 
 One line per shipped change, newest on top.
 
+- 2026-12-07 — docs: decision briefs (`docs/decision-briefs.md`, written by the home-server agent queue); John took six as recommended (`D-2026-12-07-decision-briefs-round-1`). Removed as declined: case expiration, IndexedDB, custom domain, parent dashboard, i18n. AGENTS.md gained an "Ultimate goal" section.
 - 2026-12-06 — docs: AGENTS.md gained an "Agent queue" section (what the home-server agent queue suits; John approved)
 - 2026-11-05 — fix(web): save loading and import are stricter. A pasted code that is `{}`, a number, or has no `money` is
   rejected instead of wiping the save, a non-list `cases` no longer throws, and a corrupt v2 save falls back to the v1

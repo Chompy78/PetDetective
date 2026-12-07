@@ -11,6 +11,17 @@ Architectural/process decisions and the *why* behind them. Format:
 **Status:** Active | Superseded by D-...
 ```
 
+## D-2026-12-07-decision-briefs-round-1 — Six board decisions from AI-written decision briefs
+**Context:** A home-server helper (agent queue) wrote `docs/decision-briefs.md`, one brief per open decision. John
+answered "all as recommended" in chat on 7 Dec 2026. The project goal (AGENTS.md) is a game that ends up in Godot.
+**Options:** as listed in each brief.
+**Decision:** Witness relationship system: quality-only clue bonus. Declined and removed from the board: case
+expiration (clashes with the 2026-10-28 "no failure state" choice), IndexedDB (no storage limit hit), custom domain
+(none owned), parent dashboard (scope), i18n (no language planned). Left open (the briefs gave no recommendation):
+seasonal events, pet shows, legendary chains, hint trail, music, streak curve, licence.
+**Why:** each brief's recommendation, based on the board's own notes.
+**Status:** Active
+
 ## D-2026-10-29-multi-case-personality — Per-case state, save v2, generated personality trails
 **Context:** The agency text promised several active cases, and pet personality only changed flavour text. Both
 needed the single global `activeCase`/`day`/`clues` replaced.
